@@ -263,7 +263,7 @@
     <h3 style="text-align: center; color: #0004ff;">Laboratório Didático: Amortecimento e Ressonância</h3>
     <p>
         Selecione o regime oscilatório abaixo para analisar o comportamento físico da mola em paralelo com o 
-        gráfico analítico de amplitude em função do tempo ($x \times t$).
+        gráfico analítico de amplitude em função do tempo ($x \times t$). Todas as simulações são iniciadas quando a pagina carrega. Então você deve alterar o regime de amortecimento para que ela reinicie a animação do gráfico e do sistema físico.
     </p>
 
     <!-- Menu Seletor de Modos -->
@@ -562,7 +562,7 @@
     </div>
 </div>
 
-<!-- SCRIPT JAVASCRIPT DA ONDA SONORA -->
+<!-- SCRIPT JAVASCRIPT DA ONDA SONORA (SEM AS LINHAS VERMELHAS) -->
 <script>
     const textoSonsCorrigido = {
         grave: "<b>Som Grave:</b> Frequência menor e maior comprimento de onda. As cristas avançam com a mesma velocidade constante, mas com maior espaçamento.",
@@ -601,7 +601,7 @@
             for (let c = 1; c <= colunas; c++) {
                 let xBase = c * espacoX;
                 let yBase = l * espacoY;
-                let deslocamentoX = 10 * Math.sin(xBase * k - fase);
+                let deslocamentoX = -10 * Math.sin(xBase * k - fase);
                 
                 ctxPart.fillStyle = '#2563eb';
                 ctxPart.beginPath();
@@ -609,22 +609,6 @@
                 ctxPart.fill();
             }
         }
-
-        // Linhas de compressão máxima nas partículas
-        ctxPart.strokeStyle = 'rgba(239, 68, 68, 0.6)';
-        ctxPart.lineWidth = 1.5;
-        ctxPart.setLineDash([4, 4]);
-
-        for (let xPos = 0; xPos < cPart.width; xPos += 5) {
-            let valorCoseno = Math.cos(xPos * k - fase);
-            if (valorCoseno > 0.95) {
-                ctxPart.beginPath();
-                ctxPart.moveTo(xPos, 10);
-                ctxPart.lineTo(xPos, cPart.height - 10);
-                ctxPart.stroke();
-            }
-        }
-        ctxPart.setLineDash([]);
 
         // --- 2. RENDERIZAR GRÁFICO DE PRESSÃO ---
         ctxGSom.clearRect(0, 0, cGSom.width, cGSom.height);
@@ -653,12 +637,13 @@
         ctxGSom.beginPath();
 
         let larguraUtil = cGSom.width - 45;
-        let arrayPontosGrafico = [];
 
-        for (let px = 0; px <= larguraUtil; px += 2) {
+        for (let px = 0; px <= larguraUtil; px += 1) {
             let xCoord = 30 + px;
-            let yCoord = centroY - 45 * Math.sin((px * k) - fase);
-            arrayPontosGrafico.push({x: xCoord, y: yCoord, pressao: Math.sin((px * k) - fase)});
+            let argumentoGraf = (px * k) - fase;
+            let valorSeno = Math.sin(argumentoGraf);
+            let yCoord = centroY - 45 * valorSeno;
+            
             if (px === 0) {
                 ctxGSom.moveTo(xCoord, yCoord);
             } else {
@@ -667,26 +652,10 @@
         }
         ctxGSom.stroke();
 
-        // Linhas verticais nos picos do gráfico
-        ctxGSom.strokeStyle = 'rgba(239, 68, 68, 0.6)';
-        ctxGSom.lineWidth = 1.5;
-        ctxGSom.setLineDash([4, 4]);
-
-        arrayPontosGrafico.forEach(p => {
-            if (p.pressao > 0.95) {
-                ctxGSom.beginPath();
-                ctxGSom.moveTo(p.x, centroY);
-                ctxGSom.lineTo(p.x, p.y);
-                ctxGSom.stroke();
-            }
-        });
-        ctxGSom.setLineDash([]);
-
         tempoSom += 0.5;
         requestAnimationFrame(animarOndaVelocidadeConstante);
     }
 
-    // Inicialização ao carregar a página
     window.addEventListener('DOMContentLoaded', () => {
         document.getElementById('descricaoSom').innerHTML = textoSonsCorrigido['grave'];
         animarOndaVelocidadeConstante();
